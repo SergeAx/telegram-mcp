@@ -72,7 +72,7 @@ func registerTools(server *mcp.Server, client *tg.Client) error {
 		{"tg_send", "Send draft message to dialog", client.SendDraft},
 		{"tg_download", "Download the document attached to a message, returning the local path", client.Download},
 		{"tg_read", "Mark dialog messages as read", client.ReadHistory},
-		{"tg_search", "Search messages by text in all dialogs, or in one dialog when its name is given", client.Search},
+		{"tg_search", "Search messages by text in all dialogs, or in one dialog or forum topic when its name is given", client.Search},
 	} {
 		if err := server.RegisterTool(tool.name, tool.description, tool.handler); err != nil {
 			return fmt.Errorf("register tool %s: %w", tool.name, err)

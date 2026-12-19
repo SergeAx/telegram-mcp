@@ -184,3 +184,9 @@ func TestParseTopicsOffsetInvalid(t *testing.T) {
 		}
 	}
 }
+
+func TestSearchTopicNeedsName(t *testing.T) {
+	if _, err := (&Client{}).Search(SearchArguments{Query: "q", Topic: 42}); err == nil {
+		t.Error("Search with a topic but no name succeeded, want an error")
+	}
+}

@@ -15,6 +15,7 @@ import (
 type SearchArguments struct {
 	Query  string `json:"query" jsonschema:"required,description=Text to search for"`
 	Name   string `json:"name,omitempty" jsonschema:"description=Name of the dialog to search in; all dialogs when empty"`
+	Topic  int    `json:"topic,omitzero" jsonschema:"description=ID of a forum topic from tg_topics to search in; needs name"`
 	Offset string `json:"offset,omitempty" jsonschema:"description=Offset for continuation"`
 }
 
@@ -34,6 +35,9 @@ const searchPageSize = 50
 func (c *Client) Search(args SearchArguments) (*mcp.ToolResponse, error) {
 	if strings.TrimSpace(args.Query) == "" {
 		return nil, errors.New("query is empty")
+	}
+	if args.Topic != 0 && args.Name == "" {
+		return nil, errors.New("topic needs the name of its dialog")
 	}
 
 	offset, err := parseSearchOffset(args.Offset)
@@ -65,6 +69,7 @@ func (c *Client) Search(args SearchArguments) (*mcp.ToolResponse, error) {
 			raw, err = api.MessagesSearch(ctx, &tg.MessagesSearchRequest{
 				Peer:     peer,
 				Q:        args.Query,
+				TopMsgID: args.Topic,
 				Filter:   &tg.InputMessagesFilterEmpty{},
 				OffsetID: offset.MsgID,
 				Limit:    searchPageSize,
