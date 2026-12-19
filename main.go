@@ -48,7 +48,7 @@ func main() {
 			},
 			&cli.StringFlag{
 				Name:    "download-dir",
-				Usage:   "Directory tg_download saves documents to, one subdirectory per dialog",
+				Usage:   "Directory tg_download saves files to, one subdirectory per dialog",
 				Value:   filepath.Join(os.TempDir(), "telegram-mcp"),
 				Sources: cli.EnvVars("TG_DOWNLOAD_DIR"),
 			},

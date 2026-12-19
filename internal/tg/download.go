@@ -16,7 +16,7 @@ import (
 
 type DownloadArguments struct {
 	Name      string `json:"name" jsonschema:"required,description=Name of the dialog"`
-	MessageID int    `json:"message_id" jsonschema:"required,description=ID of the message with the document as tg_dialog reports it"`
+	MessageID int    `json:"message_id" jsonschema:"required,description=ID of the message with the document or photo as tg_dialog reports it"`
 }
 
 type DownloadResponse struct {
@@ -41,13 +41,9 @@ func (c *Client) Download(args DownloadArguments) (*mcp.ToolResponse, error) {
 			return err
 		}
 
-		media, ok := msg.Media.(*tg.MessageMediaDocument)
-		if !ok {
-			return fmt.Errorf("message %d has no document", args.MessageID)
-		}
-		doc, ok := messageDocument(media)
-		if !ok {
-			return fmt.Errorf("document of message %d is no longer available", args.MessageID)
+		file, err := messageAttachment(msg.Media)
+		if err != nil {
+			return fmt.Errorf("message %d: %w", args.MessageID, err)
 		}
 
 		dir := filepath.Join(c.downloadDir, safeFileName(args.Name))
@@ -56,12 +52,12 @@ func (c *Client) Download(args DownloadArguments) (*mcp.ToolResponse, error) {
 		}
 
 		rsp = DownloadResponse{
-			Path:     filepath.Join(dir, fmt.Sprintf("%d-%s", args.MessageID, safeFileName(documentFileName(doc)))),
-			MimeType: doc.MimeType,
-			Size:     doc.Size,
+			Path:     filepath.Join(dir, fmt.Sprintf("%d-%s", args.MessageID, safeFileName(file.name))),
+			MimeType: file.mimeType,
+			Size:     file.size,
 		}
-		if _, err := downloader.NewDownloader().Download(api, doc.AsInputDocumentFileLocation("")).ToPath(ctx, rsp.Path); err != nil {
-			return fmt.Errorf("download document: %w", err)
+		if _, err := downloader.NewDownloader().Download(api, file.location).ToPath(ctx, rsp.Path); err != nil {
+			return fmt.Errorf("download file: %w", err)
 		}
 
 		return nil

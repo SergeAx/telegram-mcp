@@ -49,7 +49,7 @@ The Model Context Protocol (MCP) is a system that lets AI apps, like Claude Desk
 - [x] List the topics of a forum dialog with unread counts (`tool: tg_topics`)
 - [x] Mark dialog as read (`tool: tg_read`)
 - [x] Retrieve messages from specific dialog or one of its forum topics, with message IDs and attachments' type, file name and size, optionally only those with a file (`tool: tg_dialog`)
-- [x] Download the document attached to a message (`tool: tg_download`)
+- [x] Download the document or photo attached to a message (`tool: tg_download`)
 - [x] Search messages by text across all dialogs, or within one dialog or forum topic (`tool: tg_search`)
 - [x] Send draft messages to any dialog (`tool: tg_send`)
 
@@ -311,7 +311,7 @@ Common values:
 
 ### Download directory
 
-`tg_download` saves documents to `telegram-mcp` in the system temp directory, one subdirectory per dialog, as `<message id>-<file name>`. Set another place with the `--download-dir` flag or the `TG_DOWNLOAD_DIR` environment variable. Treat what lands there as untrusted: anyone in the chat could have sent it.
+`tg_download` saves documents and photos to `telegram-mcp` in the system temp directory, one subdirectory per dialog, as `<message id>-<file name>`. Photos have no name of their own and become `<message id>-photo.jpg`, in the largest size Telegram keeps. Set another place with the `--download-dir` flag or the `TG_DOWNLOAD_DIR` environment variable. Treat what lands there as untrusted: anyone in the chat could have sent it.
 
 ### Telegram links in Windows Terminal
 
