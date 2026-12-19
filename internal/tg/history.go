@@ -111,6 +111,7 @@ func getInputPeerFromName(ctx context.Context, api *tg.Client, name string) (tg.
 type history struct {
 	tg.MessagesMessages
 	users map[int64]*tg.User
+	chats map[int64]any
 }
 
 func newHistory(raw tg.MessagesMessagesClass) (*history, error) {
@@ -141,7 +142,29 @@ func newHistory(raw tg.MessagesMessagesClass) (*history, error) {
 		}
 	}
 
+	h.chats = make(map[int64]any)
+	for _, c := range h.Chats {
+		switch v := c.(type) {
+		case *tg.Chat:
+			h.chats[v.ID] = v
+		case *tg.Channel:
+			h.chats[v.ID] = v
+		}
+	}
+
 	return &h, nil
+}
+
+func (h *history) peerEntity(p tg.PeerClass) any {
+	if u, ok := p.(*tg.PeerUser); ok {
+		if user, ok := h.users[u.UserID]; ok {
+			return user
+		}
+
+		return nil
+	}
+
+	return h.chats[getPeerID(p)]
 }
 
 func (h *history) Info() []MessageInfo {

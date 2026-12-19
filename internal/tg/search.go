@@ -99,28 +99,6 @@ func (c *Client) Search(args SearchArguments) (*mcp.ToolResponse, error) {
 }
 
 func (h *history) searchResponse(nextRate int) SearchResponse {
-	chats := make(map[int64]any)
-	for _, c := range h.Chats {
-		switch v := c.(type) {
-		case *tg.Chat:
-			chats[v.ID] = v
-		case *tg.Channel:
-			chats[v.ID] = v
-		}
-	}
-
-	peerEntity := func(p tg.PeerClass) any {
-		if u, ok := p.(*tg.PeerUser); ok {
-			if user, ok := h.users[u.UserID]; ok {
-				return user
-			}
-
-			return nil
-		}
-
-		return chats[getPeerID(p)]
-	}
-
 	rsp := SearchResponse{Messages: make([]SearchResult, 0, len(h.Messages))}
 	var last *tg.Message
 	for _, msg := range h.Messages {
@@ -130,7 +108,7 @@ func (h *history) searchResponse(nextRate int) SearchResponse {
 		}
 		last = m
 
-		entity := peerEntity(m.PeerID)
+		entity := h.peerEntity(m.PeerID)
 		rsp.Messages = append(rsp.Messages, SearchResult{
 			Dialog:      getUsername(entity),
 			Title:       getTitle(entity),
@@ -139,7 +117,7 @@ func (h *history) searchResponse(nextRate int) SearchResponse {
 	}
 
 	if last != nil && len(h.Messages) >= searchPageSize {
-		next := searchOffset{Rate: nextRate, MsgID: last.ID, Peer: inputPeerOf(peerEntity(last.PeerID))}
+		next := searchOffset{Rate: nextRate, MsgID: last.ID, Peer: inputPeerOf(h.peerEntity(last.PeerID))}
 		rsp.Offset = next.String()
 	}
 
