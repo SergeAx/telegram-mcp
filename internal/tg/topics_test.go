@@ -185,6 +185,27 @@ func TestParseTopicsOffsetInvalid(t *testing.T) {
 	}
 }
 
+func TestHasTopic(t *testing.T) {
+	topics := []tg.ForumTopicClass{&tg.ForumTopic{ID: 42}, &tg.ForumTopicDeleted{ID: 43}}
+
+	for id, want := range map[int]bool{42: true, 43: false, 44: false} {
+		if got := hasTopic(topics, id); got != want {
+			t.Errorf("hasTopic(%d) = %t, want %t", id, got, want)
+		}
+	}
+}
+
+func TestTopicReply(t *testing.T) {
+	if got := topicReply(0); got != nil {
+		t.Errorf("topicReply(0) = %v, want nil", got)
+	}
+
+	reply, ok := topicReply(42).(*tg.InputReplyToMessage)
+	if !ok || reply.TopMsgID != 42 || reply.ReplyToMsgID != 0 {
+		t.Errorf("topicReply(42) = %v, want only the topic set", reply)
+	}
+}
+
 func TestSearchTopicNeedsName(t *testing.T) {
 	if _, err := (&Client{}).Search(SearchArguments{Query: "q", Topic: 42}); err == nil {
 		t.Error("Search with a topic but no name succeeded, want an error")
