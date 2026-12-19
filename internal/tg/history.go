@@ -15,11 +15,15 @@ import (
 
 type HistoryArguments struct {
 	Name          string `json:"name" jsonschema:"required,description=Name of the dialog"`
+	Topic         int    `json:"topic,omitzero" jsonschema:"description=ID of a forum topic from tg_topics; all topics when empty"`
 	Offset        int    `json:"offset,omitempty" jsonschema:"description=Offset for continuation"`
 	DocumentsOnly bool   `json:"documents_only,omitzero" jsonschema:"description=Return only messages with a file attached"`
 }
 
-const documentsPageSize = 100
+const (
+	documentsPageSize = 100
+	repliesPageSize   = 100
+)
 
 type HistoryResponse struct {
 	Messages []MessageInfo `json:"messages"`
@@ -37,14 +41,23 @@ func (c *Client) GetHistory(args HistoryArguments) (*mcp.ToolResponse, error) {
 			return fmt.Errorf("get inputPeer from name: %w", err)
 		}
 
-		if args.DocumentsOnly {
+		switch {
+		case args.DocumentsOnly:
 			messagesClass, err = api.MessagesSearch(ctx, &tg.MessagesSearchRequest{
 				Peer:     inputPeer,
+				TopMsgID: args.Topic,
 				Filter:   &tg.InputMessagesFilterDocument{},
 				OffsetID: args.Offset,
 				Limit:    documentsPageSize,
 			})
-		} else {
+		case args.Topic != 0:
+			messagesClass, err = api.MessagesGetReplies(ctx, &tg.MessagesGetRepliesRequest{
+				Peer:     inputPeer,
+				MsgID:    args.Topic,
+				OffsetID: args.Offset,
+				Limit:    repliesPageSize,
+			})
+		default:
 			messagesClass, err = api.MessagesGetHistory(ctx, &tg.MessagesGetHistoryRequest{
 				Peer:     inputPeer,
 				OffsetID: args.Offset,
