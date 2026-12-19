@@ -36,6 +36,7 @@ type MessageInfo struct {
 	ID       int        `json:"id,omitzero"`
 	Who      string     `json:"who,omitempty"`
 	When     string     `json:"when"`
+	Topic    int        `json:"topic,omitzero"`
 	Text     string     `json:"text,omitempty"`
 	Media    *MediaInfo `json:"media,omitzero"`
 	IsUnread bool       `json:"is_unread,omitempty"`
@@ -46,6 +47,7 @@ type DialogInfo struct {
 	Name        string       `json:"name,omitempty"`
 	Type        string       `json:"type"`
 	Title       string       `json:"title"`
+	Forum       bool         `json:"forum,omitzero"`
 	LastMessage *MessageInfo `json:"last_message,omitempty"`
 	UnreadCount int          `json:"unread_count,omitempty"`
 	Empty       bool         `json:"empty,omitempty"`
@@ -231,6 +233,12 @@ func (d *dialogs) Offset() DialogsOffset {
 func (d *dialogs) processDialog(dialogItem *tg.Dialog) (DialogInfo, error) {
 	var info DialogInfo
 
+	if p, ok := dialogItem.Peer.(*tg.PeerChannel); ok {
+		if channel, ok := d.channels[p.ChannelID]; ok {
+			info.Forum = isForum(channel)
+		}
+	}
+
 	if msg, ok := d.messages[getPeerID(dialogItem.Peer)]; ok {
 		var who string
 		if msg.FromID != nil {
@@ -252,6 +260,7 @@ func (d *dialogs) processDialog(dialogItem *tg.Dialog) (DialogInfo, error) {
 			Who:      who,
 			When:     time.Unix(int64(msg.Date), 0).Format(time.DateTime),
 			ts:       msg.Date,
+			Topic:    messageTopic(msg, info.Forum),
 			Text:     text,
 			IsUnread: dialogItem.UnreadCount > 0,
 		}

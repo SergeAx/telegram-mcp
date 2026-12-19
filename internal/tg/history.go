@@ -191,6 +191,7 @@ func (h *history) info(m *tg.Message) MessageInfo {
 		ID:    m.ID,
 		Who:   who,
 		When:  time.Unix(int64(m.Date), 0).Format(time.DateTime),
+		Topic: messageTopic(m, isForum(h.peerEntity(m.PeerID))),
 		Text:  m.Message,
 		Media: describeMedia(m.Media),
 		ts:    m.Date,
