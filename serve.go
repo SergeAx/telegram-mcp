@@ -46,39 +46,8 @@ func serve(ctx context.Context, cmd *cli.Command) error {
 		return runChecks(client)
 	}
 
-	err = server.RegisterTool("tg_me", "Get current telegram account info", client.GetMe)
-	if err != nil {
-		return fmt.Errorf("register tool: %w", err)
-	}
-
-	err = server.RegisterTool("tg_dialogs", "Get list of telegram dialogs (chats, channels, users)", client.GetDialogs)
-	if err != nil {
-		return fmt.Errorf("register dialogs tool: %w", err)
-	}
-
-	err = server.RegisterTool("tg_dialog", "Get messages of telegram dialog", client.GetHistory)
-	if err != nil {
-		return fmt.Errorf("register dialogs tool: %w", err)
-	}
-
-	err = server.RegisterTool("tg_send", "Send draft message to dialog", client.SendDraft)
-	if err != nil {
-		return fmt.Errorf("register dialogs tool: %w", err)
-	}
-
-	err = server.RegisterTool("tg_download", "Download the document attached to a message, returning the local path", client.Download)
-	if err != nil {
-		return fmt.Errorf("register download tool: %w", err)
-	}
-
-	err = server.RegisterTool("tg_read", "Mark dialog messages as read", client.ReadHistory)
-	if err != nil {
-		return fmt.Errorf("register read tool: %w", err)
-	}
-
-	err = server.RegisterTool("tg_search", "Search messages by text in all dialogs, or in one dialog when its name is given", client.Search)
-	if err != nil {
-		return fmt.Errorf("register search tool: %w", err)
+	if err := registerTools(server, client); err != nil {
+		return err
 	}
 
 	if err := server.Serve(); err != nil {
@@ -86,6 +55,28 @@ func serve(ctx context.Context, cmd *cli.Command) error {
 	}
 
 	<-ctx.Done()
+
+	return nil
+}
+
+func registerTools(server *mcp.Server, client *tg.Client) error {
+	for _, tool := range []struct {
+		name        string
+		description string
+		handler     any
+	}{
+		{"tg_me", "Get current telegram account info", client.GetMe},
+		{"tg_dialogs", "Get list of telegram dialogs (chats, channels, users)", client.GetDialogs},
+		{"tg_dialog", "Get messages of telegram dialog", client.GetHistory},
+		{"tg_send", "Send draft message to dialog", client.SendDraft},
+		{"tg_download", "Download the document attached to a message, returning the local path", client.Download},
+		{"tg_read", "Mark dialog messages as read", client.ReadHistory},
+		{"tg_search", "Search messages by text in all dialogs, or in one dialog when its name is given", client.Search},
+	} {
+		if err := server.RegisterTool(tool.name, tool.description, tool.handler); err != nil {
+			return fmt.Errorf("register tool %s: %w", tool.name, err)
+		}
+	}
 
 	return nil
 }
