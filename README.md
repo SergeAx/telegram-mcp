@@ -50,7 +50,7 @@ The Model Context Protocol (MCP) is a system that lets AI apps, like Claude Desk
 - [x] List dialogs with unread counts and optional unread filter (`tool: tg_dialogs`)
 - [x] List the topics of a forum dialog with unread counts (`tool: tg_topics`)
 - [x] Mark dialog as read (`tool: tg_read`)
-- [x] Retrieve messages from specific dialog or one of its forum topics, with message IDs and attachments' type, file name and size, optionally only those with a file (`tool: tg_dialog`)
+- [x] Retrieve messages from specific dialog or one of its forum topics, with message IDs and attachments' type, file name and size, optionally only those with a file, and the unsent [draft](#drafts) (`tool: tg_dialog`)
 - [x] Read rich messages, with their headings, lists, tables and media, as Markdown (`tools: tg_dialog, tg_search, tg_message`)
 - [x] Retrieve a single message in full (`tool: tg_message`)
 - [x] Download the document or photo attached to a message (`tool: tg_download`)
@@ -321,7 +321,11 @@ Common values:
 
 ### Drafts
 
-`tg_send` saves nothing when the dialog or topic already has a different unsent draft, even one with only media or a reply: it answers with `success: false`, the reason, and the `text` and `when` of that draft. Pass `replace` to overwrite the draft, or to clear it with an empty text. The server sees only the drafts that your Telegram app has already synced, so text you are typing right now may be missing.
+`tg_send` saves nothing when the dialog or topic already has a different unsent draft, even one with only media or a reply: it answers with `success: false`, the reason, and the `text` and `when` of that draft. Pass `replace` to overwrite the draft, or to clear it with an empty text.
+
+`tg_dialog` returns the `draft` of the dialog, or of the topic it is asked for, with the first page of messages only. If the draft can't be read, the messages still come, and `draft_unknown` says why.
+
+The server sees only the drafts that your Telegram app has already synced, so text you are typing right now may be missing.
 
 ### Rich messages
 

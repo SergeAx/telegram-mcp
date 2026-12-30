@@ -2,6 +2,7 @@ package tg
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"testing"
@@ -133,6 +134,46 @@ func TestSaveDraftUnreadable(t *testing.T) {
 			}
 			if tc.fake.saved != nil {
 				t.Errorf("saved %v, want nothing saved", tc.fake.saved)
+			}
+		})
+	}
+}
+
+func TestHistoryDraft(t *testing.T) {
+	fake := &fakeDrafts{
+		dialogs: []tg.DialogClass{&tg.Dialog{Draft: &tg.DraftMessage{Message: "in the dialog", Date: testDraftDate}}},
+		topics: []tg.ForumTopicClass{
+			&tg.ForumTopic{ID: 42, Draft: &tg.DraftMessage{Message: "in the topic", Date: testDraftDate}},
+		},
+	}
+	failing := draftsWith(nil)
+	failing.err = errors.New("no luck")
+	when := time.Unix(testDraftDate, 0).Format(time.DateTime)
+
+	for _, tc := range []struct {
+		name string
+		fake *fakeDrafts
+		args HistoryArguments
+		want string
+	}{
+		{"dialog", fake, HistoryArguments{}, `{"messages":null,"draft":{"text":"in the dialog","when":"` + when + `"}}`},
+		{"topic", fake, HistoryArguments{Topic: 42}, `{"messages":null,"draft":{"text":"in the topic","when":"` + when + `"}}`},
+		{"no draft", draftsWith(nil), HistoryArguments{}, `{"messages":null}`},
+		{"later page", failing, HistoryArguments{Offset: 100}, `{"messages":null}`},
+		{
+			"unreadable", failing, HistoryArguments{},
+			`{"messages":null,"draft_unknown":"the draft could not be read: get dialog: no luck"}`,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var rsp HistoryResponse
+			rsp.addDraft(t.Context(), tg.NewClient(tc.fake), &tg.InputPeerSelf{}, tc.args)
+			got, err := json.Marshal(rsp)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(got) != tc.want {
+				t.Errorf("got %s, want %s", got, tc.want)
 			}
 		})
 	}

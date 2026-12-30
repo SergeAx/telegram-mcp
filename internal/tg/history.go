@@ -25,12 +25,15 @@ const (
 )
 
 type HistoryResponse struct {
-	Messages []MessageInfo `json:"messages"`
-	Offset   int           `json:"offset,omitempty"`
+	Messages     []MessageInfo `json:"messages"`
+	Offset       int           `json:"offset,omitempty"`
+	Draft        *DraftInfo    `json:"draft,omitempty"`
+	DraftUnknown string        `json:"draft_unknown,omitempty"`
 }
 
 func (c *Client) GetHistory(args HistoryArguments) (*mcp.ToolResponse, error) {
 	var messagesClass tg.MessagesMessagesClass
+	var rsp HistoryResponse
 	client := c.T()
 	if err := client.Run(context.Background(), func(ctx context.Context) (err error) {
 		api := client.API()
@@ -65,6 +68,7 @@ func (c *Client) GetHistory(args HistoryArguments) (*mcp.ToolResponse, error) {
 		if err != nil {
 			return fmt.Errorf("failed to get history: %w", err)
 		}
+		rsp.addDraft(ctx, api, inputPeer, args)
 
 		return nil
 	}); err != nil {
@@ -76,10 +80,23 @@ func (c *Client) GetHistory(args HistoryArguments) (*mcp.ToolResponse, error) {
 		return nil, errors.Wrap(err, "failed to process history")
 	}
 
-	return messageResponse(HistoryResponse{
-		Messages: h.Info(),
-		Offset:   h.Offset(),
-	})
+	rsp.Messages, rsp.Offset = h.Info(), h.Offset()
+
+	return messageResponse(rsp)
+}
+
+func (r *HistoryResponse) addDraft(ctx context.Context, api *tg.Client, peer tg.InputPeerClass, args HistoryArguments) {
+	if args.Offset != 0 {
+		return
+	}
+
+	draft, err := currentDraft(ctx, api, peer, args.Topic)
+	if err != nil {
+		r.DraftUnknown = fmt.Sprintf("the draft could not be read: %v", err)
+
+		return
+	}
+	r.Draft = draft
 }
 
 func getInputPeerFromName(ctx context.Context, api *tg.Client, name string) (tg.InputPeerClass, error) {

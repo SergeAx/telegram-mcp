@@ -69,7 +69,10 @@ func registerTools(server *mcp.Server, client *tg.Client) error {
 		{"tg_me", "Get current telegram account info", client.GetMe},
 		{"tg_dialogs", "Get list of telegram dialogs (chats, channels, users)", client.GetDialogs},
 		{"tg_topics", "Get list of topics in a telegram dialog marked as forum", client.GetTopics},
-		{"tg_dialog", "Get messages of telegram dialog, or of one forum topic in it", client.GetHistory},
+		{"tg_dialog", "Get messages of telegram dialog, or of one forum topic in it. " +
+			"The first page, without offset, also has the unsent draft from there, if any; one with empty text has only media or a reply. " +
+			"When draft_unknown is set, the draft could not be read and there may be one. " +
+			"Text that the user is typing right now may be missed: only drafts already synced by their app are seen", client.GetHistory},
 		{"tg_message", "Get a single message in full, such as one that came truncated from tg_dialog or tg_search", client.GetMessage},
 		{"tg_send", "Save a draft message in dialog, or in one forum topic of it, for the user to send. " +
 			"A different draft already there, even one with only media or a reply, is kept: " +
