@@ -7,15 +7,21 @@ import (
 )
 
 func TestDescribeMediaDocumentType(t *testing.T) {
-	for want, media := range map[string]*tg.MessageMediaDocument{
-		"document":    {},
-		"voice":       {Voice: true},
-		"round_video": {Video: true, Round: true},
+	for want, tc := range map[string]struct {
+		media  *tg.MessageMediaDocument
+		speech bool
+	}{
+		"document":    {&tg.MessageMediaDocument{}, false},
+		"voice":       {&tg.MessageMediaDocument{Voice: true}, true},
+		"round_video": {&tg.MessageMediaDocument{Video: true, Round: true}, true},
 	} {
 		t.Run(want, func(t *testing.T) {
-			media.SetDocument(&tg.Document{MimeType: "audio/ogg", Size: 5})
-			if got := describeMedia(media); got.Type != want || got.Size != 5 {
+			tc.media.SetDocument(&tg.Document{MimeType: "audio/ogg", Size: 5})
+			if got := describeMedia(tc.media); got.Type != want || got.Size != 5 {
 				t.Errorf("describeMedia() = %+v, want type %s and size 5", got, want)
+			}
+			if got := hasSpeech(tc.media); got != tc.speech {
+				t.Errorf("hasSpeech() = %t, want %t", got, tc.speech)
 			}
 		})
 	}

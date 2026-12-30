@@ -33,6 +33,7 @@ The server is a bridge between the Telegram API and the AI assistants and is bas
   - [Config directory](#config-directory)
   - [JSON Schema Version](#json-schema-version)
   - [Download directory](#download-directory)
+  - [Voice transcription](#voice-transcription)
   - [Telegram links in Windows Terminal](#telegram-links-in-windows-terminal)
 - [To-do](#to-do)
 
@@ -50,6 +51,7 @@ The Model Context Protocol (MCP) is a system that lets AI apps, like Claude Desk
 - [x] Mark dialog as read (`tool: tg_read`)
 - [x] Retrieve messages from specific dialog or one of its forum topics, with message IDs and attachments' type, file name and size, optionally only those with a file (`tool: tg_dialog`)
 - [x] Download the document or photo attached to a message (`tool: tg_download`)
+- [x] Transcribe a voice or round video message with Telegram's own speech recognition (`tool: tg_transcribe`)
 - [x] Search messages by text across all dialogs, or within one dialog or forum topic (`tool: tg_search`)
 - [x] Send draft messages to any dialog or forum topic (`tool: tg_send`)
 
@@ -62,6 +64,7 @@ Here are some example prompts you can use with AI assistants:
 - "Summarize all my unread Telegram messages"
 - "Read and analyze my unread messages, prepare draft responses where needed"
 - "Check non-critical unread messages and give me a brief overview"
+- "Transcribe the latest voice messages in [chat] and summarize them"
 
 #### Organization
 - "Analyze my Telegram dialogs and suggest a folder structure"
@@ -312,6 +315,10 @@ Common values:
 ### Download directory
 
 `tg_download` saves documents and photos to `telegram-mcp` in the system temp directory, one subdirectory per dialog, as `<message id>-<file name>`. Photos have no name of their own and become `<message id>-photo.jpg`, in the largest size Telegram keeps. Set another place with the `--download-dir` flag or the `TG_DOWNLOAD_DIR` environment variable. Treat what lands there as untrusted: anyone in the chat could have sent it.
+
+### Voice transcription
+
+`tg_transcribe` takes a message that `tg_dialog` reports with media type `voice` or `round_video`, and waits up to 40 seconds for Telegram to finish. A longer transcription comes back partial, marked `pending`: call the tool again for the full text. When recognition fails, Telegram says so in the text itself: `Error during transcription.` Without Telegram Premium, Telegram allows only a few short transcriptions a week; `trial` in the response tells how many are left and when the count resets.
 
 ### Telegram links in Windows Terminal
 

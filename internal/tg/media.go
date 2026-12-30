@@ -49,6 +49,12 @@ func documentType(m *tg.MessageMediaDocument) string {
 	}
 }
 
+func hasSpeech(media tg.MessageMediaClass) bool {
+	m, ok := media.(*tg.MessageMediaDocument)
+
+	return ok && (m.Voice || m.Round)
+}
+
 type attachment struct {
 	location tg.InputFileLocationClass
 	name     string

@@ -19,9 +19,14 @@ func New(appID int, appHash string, storage telegram.SessionStorage, downloadDir
 }
 
 func (c *Client) T() *telegram.Client {
+	return c.newClient(nil)
+}
+
+func (c *Client) newClient(updates telegram.UpdateHandler) *telegram.Client {
 	opts := telegram.Options{
 		SessionStorage: c.storage,
-		NoUpdates:      true,
+		NoUpdates:      updates == nil,
+		UpdateHandler:  updates,
 	}
 	opts, _ = telegram.OptionsFromEnvironment(opts)
 
