@@ -11,13 +11,18 @@ import (
 	"github.com/gotd/td/tg"
 )
 
-func messageText(m *tg.Message) string {
+type textSource interface {
+	GetMessage() string
+	GetRichMessage() (tg.RichMessage, bool)
+}
+
+func messageText(m textSource) string {
 	rich, ok := m.GetRichMessage()
 	if !ok {
-		return m.Message
+		return m.GetMessage()
 	}
 
-	return cmp.Or(richRenderer{rich.Documents}.blocks(rich.Blocks), m.Message)
+	return cmp.Or(richRenderer{rich.Documents}.blocks(rich.Blocks), m.GetMessage())
 }
 
 // richRenderer writes the Markdown dialect that Telegram itself accepts for

@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"slices"
 	"strconv"
 	"strings"
 
@@ -149,29 +148,21 @@ func parseTopicsOffset(s string) (topicsOffset, error) {
 	return topicsOffset{Date: nums[0], MsgID: nums[1], Topic: nums[2]}, nil
 }
 
-// requireTopic is for calls that Telegram reports as done even when the topic
-// does not exist.
-func requireTopic(ctx context.Context, api *tg.Client, peer tg.InputPeerClass, id int) error {
+func getTopic(ctx context.Context, api *tg.Client, peer tg.InputPeerClass, id int) (*tg.ForumTopic, error) {
 	found, err := api.MessagesGetForumTopicsByID(ctx, &tg.MessagesGetForumTopicsByIDRequest{
 		Peer:   peer,
 		Topics: []int{id},
 	})
 	if err != nil {
-		return fmt.Errorf("get topic %d: %w", id, err)
+		return nil, fmt.Errorf("get topic %d: %w", id, err)
 	}
-	if !hasTopic(found.Topics, id) {
-		return fmt.Errorf("topic %d not found in this dialog", id)
+	for _, item := range found.Topics {
+		if topic, ok := item.(*tg.ForumTopic); ok && topic.ID == id {
+			return topic, nil
+		}
 	}
 
-	return nil
-}
-
-func hasTopic(topics []tg.ForumTopicClass, id int) bool {
-	return slices.ContainsFunc(topics, func(item tg.ForumTopicClass) bool {
-		topic, ok := item.(*tg.ForumTopic)
-
-		return ok && topic.ID == id
-	})
+	return nil, fmt.Errorf("topic %d not found in this dialog", id)
 }
 
 func isForum(entity any) bool {

@@ -1,9 +1,12 @@
 package tg
 
 import (
+	"context"
 	"slices"
 	"testing"
 
+	"github.com/gotd/td/bin"
+	"github.com/gotd/td/telegram"
 	"github.com/gotd/td/tg"
 )
 
@@ -185,12 +188,17 @@ func TestParseTopicsOffsetInvalid(t *testing.T) {
 	}
 }
 
-func TestHasTopic(t *testing.T) {
-	topics := []tg.ForumTopicClass{&tg.ForumTopic{ID: 42}, &tg.ForumTopicDeleted{ID: 43}}
+func TestGetTopic(t *testing.T) {
+	api := tg.NewClient(telegram.InvokeFunc(func(_ context.Context, _ bin.Encoder, output bin.Decoder) error {
+		output.(*tg.MessagesForumTopics).Topics = []tg.ForumTopicClass{&tg.ForumTopic{ID: 42}, &tg.ForumTopicDeleted{ID: 43}}
+
+		return nil
+	}))
 
 	for id, want := range map[int]bool{42: true, 43: false, 44: false} {
-		if got := hasTopic(topics, id); got != want {
-			t.Errorf("hasTopic(%d) = %t, want %t", id, got, want)
+		topic, err := getTopic(t.Context(), api, &tg.InputPeerChannel{}, id)
+		if got := err == nil && topic.ID == id; got != want {
+			t.Errorf("getTopic(%d) found = %t, want %t", id, got, want)
 		}
 	}
 }

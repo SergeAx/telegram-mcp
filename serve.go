@@ -3,6 +3,7 @@ package main
 import (
 	"cmp"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -70,7 +71,11 @@ func registerTools(server *mcp.Server, client *tg.Client) error {
 		{"tg_topics", "Get list of topics in a telegram dialog marked as forum", client.GetTopics},
 		{"tg_dialog", "Get messages of telegram dialog, or of one forum topic in it", client.GetHistory},
 		{"tg_message", "Get a single message in full, such as one that came truncated from tg_dialog or tg_search", client.GetMessage},
-		{"tg_send", "Send draft message to dialog, or to one forum topic in it", client.SendDraft},
+		{"tg_send", "Save a draft message in dialog, or in one forum topic of it, for the user to send. " +
+			"A different draft already there, even one with only media or a reply, is kept: " +
+			"success is then false, with the reason and that draft in the answer. Only replace overwrites or clears it. " +
+			"When the current draft can't be read, the call fails and saves nothing. " +
+			"Text that the user is typing right now may be missed: only drafts already synced by their app are seen", client.SendDraft},
 		{"tg_download", "Download the document or photo attached to a message, returning the local path", client.Download},
 		{"tg_transcribe", "Transcribe a voice or round video message; call again for the full text when the result is pending", client.Transcribe},
 		{"tg_read", "Mark dialog messages as read", client.ReadHistory},
@@ -129,7 +134,7 @@ func runChecks(client *tg.Client) error {
 	if err != nil {
 		notice("Check SendDraft: FAIL: %v", err)
 	} else {
-		reportCheck("SendDraft", answer)
+		reportDraftCheck(answer)
 	}
 
 	answer, err = client.ReadHistory(tg.ReadArguments{Name: testUser})
@@ -140,6 +145,23 @@ func runChecks(client *tg.Client) error {
 	}
 
 	return nil
+}
+
+// reportDraftCheck keeps the text of the user's own draft out of the log.
+func reportDraftCheck(answer *mcp.ToolResponse) {
+	var rsp tg.DraftResponse
+	if err := json.Unmarshal([]byte(answer.Content[0].TextContent.Text), &rsp); err != nil {
+		notice("Check SendDraft: FAIL: %v", err)
+
+		return
+	}
+	if !rsp.Success {
+		notice("Check SendDraft: REFUSED: %s", rsp.Reason)
+
+		return
+	}
+
+	reportCheck("SendDraft", answer)
 }
 
 // reportCheck prints the answer to stdout, which carries nothing else

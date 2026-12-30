@@ -56,7 +56,7 @@ The Model Context Protocol (MCP) is a system that lets AI apps, like Claude Desk
 - [x] Download the document or photo attached to a message (`tool: tg_download`)
 - [x] Transcribe a voice or round video message with Telegram's own speech recognition (`tool: tg_transcribe`)
 - [x] Search messages by text across all dialogs, or within one dialog or forum topic (`tool: tg_search`)
-- [x] Send draft messages to any dialog or forum topic (`tool: tg_send`)
+- [x] Send draft messages to any dialog or forum topic, keeping a different [draft](#drafts) already there unless told to replace it (`tool: tg_send`)
 
 ### Prompt examples
 
@@ -318,6 +318,10 @@ Common values:
 ### Download directory
 
 `tg_download` saves documents and photos to `telegram-mcp` in the system temp directory, one subdirectory per dialog, as `<message id>-<file name>`. Photos have no name of their own and become `<message id>-photo.jpg`, in the largest size Telegram keeps. Set another place with the `--download-dir` flag or the `TG_DOWNLOAD_DIR` environment variable. Treat what lands there as untrusted: anyone in the chat could have sent it.
+
+### Drafts
+
+`tg_send` saves nothing when the dialog or topic already has a different unsent draft, even one with only media or a reply: it answers with `success: false`, the reason, and the `text` and `when` of that draft. Pass `replace` to overwrite the draft, or to clear it with an empty text. The server sees only the drafts that your Telegram app has already synced, so text you are typing right now may be missing.
 
 ### Rich messages
 
