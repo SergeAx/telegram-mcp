@@ -21,19 +21,31 @@ func describeMedia(media tg.MessageMediaClass) *MediaInfo {
 	case nil, *tg.MessageMediaEmpty, *tg.MessageMediaWebPage:
 		return nil
 	case *tg.MessageMediaDocument:
+		mediaType := documentType(m)
 		doc, ok := messageDocument(m)
 		if !ok {
-			return &MediaInfo{Type: "document"}
+			return &MediaInfo{Type: mediaType}
 		}
 
 		return &MediaInfo{
-			Type:     "document",
+			Type:     mediaType,
 			FileName: documentFileName(doc),
 			MimeType: doc.MimeType,
 			Size:     doc.Size,
 		}
 	default:
 		return &MediaInfo{Type: strings.ToLower(strings.TrimPrefix(media.TypeName(), "messageMedia"))}
+	}
+}
+
+func documentType(m *tg.MessageMediaDocument) string {
+	switch {
+	case m.Voice:
+		return "voice"
+	case m.Round:
+		return "round_video"
+	default:
+		return "document"
 	}
 }
 

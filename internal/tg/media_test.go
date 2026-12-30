@@ -6,6 +6,21 @@ import (
 	"github.com/gotd/td/tg"
 )
 
+func TestDescribeMediaDocumentType(t *testing.T) {
+	for want, media := range map[string]*tg.MessageMediaDocument{
+		"document":    {},
+		"voice":       {Voice: true},
+		"round_video": {Video: true, Round: true},
+	} {
+		t.Run(want, func(t *testing.T) {
+			media.SetDocument(&tg.Document{MimeType: "audio/ogg", Size: 5})
+			if got := describeMedia(media); got.Type != want || got.Size != 5 {
+				t.Errorf("describeMedia() = %+v, want type %s and size 5", got, want)
+			}
+		})
+	}
+}
+
 func TestMessageAttachmentPhoto(t *testing.T) {
 	got, err := messageAttachment(&tg.MessageMediaPhoto{Photo: &tg.Photo{
 		ID: 7,
