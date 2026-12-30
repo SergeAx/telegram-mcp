@@ -33,6 +33,7 @@ The server is a bridge between the Telegram API and the AI assistants and is bas
   - [Config directory](#config-directory)
   - [JSON Schema Version](#json-schema-version)
   - [Download directory](#download-directory)
+  - [Rich messages](#rich-messages)
   - [Voice transcription](#voice-transcription)
   - [Telegram links in Windows Terminal](#telegram-links-in-windows-terminal)
 - [To-do](#to-do)
@@ -50,6 +51,7 @@ The Model Context Protocol (MCP) is a system that lets AI apps, like Claude Desk
 - [x] List the topics of a forum dialog with unread counts (`tool: tg_topics`)
 - [x] Mark dialog as read (`tool: tg_read`)
 - [x] Retrieve messages from specific dialog or one of its forum topics, with message IDs and attachments' type, file name and size, optionally only those with a file (`tool: tg_dialog`)
+- [x] Read rich messages, with their headings, lists, tables and media, as Markdown (`tools: tg_dialog, tg_search`)
 - [x] Download the document or photo attached to a message (`tool: tg_download`)
 - [x] Transcribe a voice or round video message with Telegram's own speech recognition (`tool: tg_transcribe`)
 - [x] Search messages by text across all dialogs, or within one dialog or forum topic (`tool: tg_search`)
@@ -316,6 +318,10 @@ Common values:
 
 `tg_download` saves documents and photos to `telegram-mcp` in the system temp directory, one subdirectory per dialog, as `<message id>-<file name>`. Photos have no name of their own and become `<message id>-photo.jpg`, in the largest size Telegram keeps. Set another place with the `--download-dir` flag or the `TG_DOWNLOAD_DIR` environment variable. Treat what lands there as untrusted: anyone in the chat could have sent it.
 
+### Rich messages
+
+[Rich messages](https://core.telegram.org/bots/api#rich-messages) come as Markdown in the message's `text`, in the dialect Telegram uses for them. Photos and files inside appear as links such as `![photo](tg://photo?id=<id>)`, which `tg_download` can't fetch yet. Telegram may send only part of a long rich message: it is then marked `truncated`.
+
 ### Voice transcription
 
 `tg_transcribe` takes a message that `tg_dialog` reports with media type `voice` or `round_video`, and waits up to 40 seconds for Telegram to finish. A longer transcription comes back partial, marked `pending`: call the tool again for the full text. When recognition fails, Telegram says so in the text itself: `Error during transcription.` Without Telegram Premium, Telegram allows only a few short transcriptions a week; `trial` in the response tells how many are left and when the count resets.
@@ -332,6 +338,7 @@ Assistants running in a terminal, such as Claude Code, can link straight to a ch
 
 - [ ] Report each message's number of reactions in `tg_dialog`
 - [ ] Add a tool that reads a single message, with its full list of reactions on request
+- [ ] Download the photos and files inside rich messages with `tg_download`
 - [ ] Address users without a username by ID, like `cht[id]` and `chn[id:hash]`: `tg_dialogs` gives them no `name`, so `tg_dialog`, `tg_read` and `tg_send` can't reach them
 - [ ] Split the core out of the server, so larger MCP servers can embed it, including ones that serve over HTTP
 - [ ] Low priority: retry and rate-limit on Telegram's flood-wait errors, e.g. with gotd's `floodwait` and `ratelimit` middleware

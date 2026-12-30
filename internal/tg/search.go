@@ -2,7 +2,6 @@ package tg
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"strconv"
@@ -94,13 +93,7 @@ func (c *Client) Search(args SearchArguments) (*mcp.ToolResponse, error) {
 		nextRate, _ = slice.GetNextRate()
 	}
 
-	rsp := h.searchResponse(nextRate)
-	jsonData, err := json.Marshal(rsp)
-	if err != nil {
-		return nil, fmt.Errorf("marshal response: %w", err)
-	}
-
-	return mcp.NewToolResponse(mcp.NewTextContent(string(jsonData))), nil
+	return messageResponse(h.searchResponse(nextRate))
 }
 
 func (h *history) searchResponse(nextRate int) SearchResponse {

@@ -2,7 +2,6 @@ package tg
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -77,17 +76,10 @@ func (c *Client) GetHistory(args HistoryArguments) (*mcp.ToolResponse, error) {
 		return nil, errors.Wrap(err, "failed to process history")
 	}
 
-	rsp := HistoryResponse{
+	return messageResponse(HistoryResponse{
 		Messages: h.Info(),
 		Offset:   h.Offset(),
-	}
-
-	jsonData, err := json.Marshal(rsp)
-	if err != nil {
-		return nil, errors.Wrap(err, "failed to marshal response")
-	}
-
-	return mcp.NewToolResponse(mcp.NewTextContent(string(jsonData))), nil
+	})
 }
 
 func getInputPeerFromName(ctx context.Context, api *tg.Client, name string) (tg.InputPeerClass, error) {
@@ -201,13 +193,14 @@ func (h *history) info(m *tg.Message) MessageInfo {
 	}
 
 	return MessageInfo{
-		ID:    m.ID,
-		Who:   who,
-		When:  time.Unix(int64(m.Date), 0).Format(time.DateTime),
-		Topic: messageTopic(m, isForum(h.peerEntity(m.PeerID))),
-		Text:  m.Message,
-		Media: describeMedia(m.Media),
-		ts:    m.Date,
+		ID:        m.ID,
+		Who:       who,
+		When:      time.Unix(int64(m.Date), 0).Format(time.DateTime),
+		Topic:     messageTopic(m, isForum(h.peerEntity(m.PeerID))),
+		Text:      messageText(m),
+		Truncated: m.RichMessage.Part,
+		Media:     describeMedia(m.Media),
+		ts:        m.Date,
 	}
 }
 

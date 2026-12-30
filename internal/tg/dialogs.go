@@ -33,14 +33,15 @@ type DialogsArguments struct {
 }
 
 type MessageInfo struct {
-	ID       int        `json:"id,omitzero"`
-	Who      string     `json:"who,omitempty"`
-	When     string     `json:"when"`
-	Topic    int        `json:"topic,omitzero"`
-	Text     string     `json:"text,omitempty"`
-	Media    *MediaInfo `json:"media,omitzero"`
-	IsUnread bool       `json:"is_unread,omitempty"`
-	ts       int
+	ID        int        `json:"id,omitzero"`
+	Who       string     `json:"who,omitempty"`
+	When      string     `json:"when"`
+	Topic     int        `json:"topic,omitzero"`
+	Text      string     `json:"text,omitempty"`
+	Truncated bool       `json:"truncated,omitzero"`
+	Media     *MediaInfo `json:"media,omitzero"`
+	IsUnread  bool       `json:"is_unread,omitempty"`
+	ts        int
 }
 
 type DialogInfo struct {
@@ -250,7 +251,7 @@ func (d *dialogs) processDialog(dialogItem *tg.Dialog) (DialogInfo, error) {
 		}
 
 		// Limit message to 20 words
-		text := msg.Message
+		text := messageText(msg)
 		words := strings.Fields(text)
 		if len(words) > 20 {
 			text = strings.Join(words[:20], " ") + "..."
