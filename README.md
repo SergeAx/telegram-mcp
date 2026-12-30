@@ -51,7 +51,8 @@ The Model Context Protocol (MCP) is a system that lets AI apps, like Claude Desk
 - [x] List the topics of a forum dialog with unread counts (`tool: tg_topics`)
 - [x] Mark dialog as read (`tool: tg_read`)
 - [x] Retrieve messages from specific dialog or one of its forum topics, with message IDs and attachments' type, file name and size, optionally only those with a file (`tool: tg_dialog`)
-- [x] Read rich messages, with their headings, lists, tables and media, as Markdown (`tools: tg_dialog, tg_search`)
+- [x] Read rich messages, with their headings, lists, tables and media, as Markdown (`tools: tg_dialog, tg_search, tg_message`)
+- [x] Retrieve a single message in full (`tool: tg_message`)
 - [x] Download the document or photo attached to a message (`tool: tg_download`)
 - [x] Transcribe a voice or round video message with Telegram's own speech recognition (`tool: tg_transcribe`)
 - [x] Search messages by text across all dialogs, or within one dialog or forum topic (`tool: tg_search`)
@@ -320,7 +321,7 @@ Common values:
 
 ### Rich messages
 
-[Rich messages](https://core.telegram.org/bots/api#rich-messages) come as Markdown in the message's `text`, in the dialect Telegram uses for them. Photos and files inside appear as links such as `![photo](tg://photo?id=<id>)`, which `tg_download` can't fetch yet. Telegram may send only part of a long rich message: it is then marked `truncated`.
+[Rich messages](https://core.telegram.org/bots/api#rich-messages) come as Markdown in the message's `text`, in the dialect Telegram uses for them. Photos and files inside appear as links such as `![photo](tg://photo?id=<id>)`, which `tg_download` can't fetch yet. Telegram may send only part of a long rich message: it is then marked `truncated`, and `tg_message` returns the whole text.
 
 ### Voice transcription
 
@@ -337,7 +338,7 @@ Assistants running in a terminal, such as Claude Code, can link straight to a ch
 ## To-do
 
 - [ ] Report each message's number of reactions in `tg_dialog`
-- [ ] Add a tool that reads a single message, with its full list of reactions on request
+- [ ] Report the full list of reactions in `tg_message` on request
 - [ ] Download the photos and files inside rich messages with `tg_download`
 - [ ] Address users without a username by ID, like `cht[id]` and `chn[id:hash]`: `tg_dialogs` gives them no `name`, so `tg_dialog`, `tg_read` and `tg_send` can't reach them
 - [ ] Split the core out of the server, so larger MCP servers can embed it, including ones that serve over HTTP

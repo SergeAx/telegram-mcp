@@ -52,7 +52,7 @@ func (c *Client) Transcribe(args TranscribeArguments) (*mcp.ToolResponse, error)
 			return fmt.Errorf("get inputPeer from name: %w", err)
 		}
 
-		msg, err := getMessage(ctx, api, peer, args.MessageID)
+		_, msg, err := getMessage(ctx, api, peer, args.MessageID)
 		if err != nil {
 			return err
 		}

@@ -69,6 +69,7 @@ func registerTools(server *mcp.Server, client *tg.Client) error {
 		{"tg_dialogs", "Get list of telegram dialogs (chats, channels, users)", client.GetDialogs},
 		{"tg_topics", "Get list of topics in a telegram dialog marked as forum", client.GetTopics},
 		{"tg_dialog", "Get messages of telegram dialog, or of one forum topic in it", client.GetHistory},
+		{"tg_message", "Get a single message in full, such as one that came truncated from tg_dialog or tg_search", client.GetMessage},
 		{"tg_send", "Send draft message to dialog, or to one forum topic in it", client.SendDraft},
 		{"tg_download", "Download the document or photo attached to a message, returning the local path", client.Download},
 		{"tg_transcribe", "Transcribe a voice or round video message; call again for the full text when the result is pending", client.Transcribe},

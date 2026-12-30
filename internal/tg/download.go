@@ -36,7 +36,7 @@ func (c *Client) Download(args DownloadArguments) (*mcp.ToolResponse, error) {
 			return fmt.Errorf("get inputPeer from name: %w", err)
 		}
 
-		msg, err := getMessage(ctx, api, inputPeer, args.MessageID)
+		_, msg, err := getMessage(ctx, api, inputPeer, args.MessageID)
 		if err != nil {
 			return err
 		}
@@ -73,7 +73,7 @@ func (c *Client) Download(args DownloadArguments) (*mcp.ToolResponse, error) {
 	return mcp.NewToolResponse(mcp.NewTextContent(string(jsonData))), nil
 }
 
-func getMessage(ctx context.Context, api *tg.Client, peer tg.InputPeerClass, id int) (*tg.Message, error) {
+func getMessage(ctx context.Context, api *tg.Client, peer tg.InputPeerClass, id int) (*history, *tg.Message, error) {
 	ids := []tg.InputMessageClass{&tg.InputMessageID{ID: id}}
 
 	var (
@@ -89,20 +89,24 @@ func getMessage(ctx context.Context, api *tg.Client, peer tg.InputPeerClass, id 
 		raw, err = api.MessagesGetMessages(ctx, ids)
 	}
 	if err != nil {
-		return nil, fmt.Errorf("get message %d: %w", id, err)
+		return nil, nil, fmt.Errorf("get message %d: %w", id, err)
 	}
 
+	return findMessage(raw, peer, id)
+}
+
+func findMessage(raw tg.MessagesMessagesClass, peer tg.InputPeerClass, id int) (*history, *tg.Message, error) {
 	h, err := newHistory(raw)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	for _, m := range h.Messages {
 		if msg, ok := m.(*tg.Message); ok && msg.ID == id && inDialog(peer, msg) {
-			return msg, nil
+			return h, msg, nil
 		}
 	}
 
-	return nil, fmt.Errorf("message %d not found in this dialog", id)
+	return nil, nil, fmt.Errorf("message %d not found in this dialog", id)
 }
 
 // inDialog guards messages.getMessages, which looks the ID up across all
